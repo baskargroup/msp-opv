@@ -196,7 +196,7 @@ for split, name in PLOT_NAMES.items():
     plt.legend(fontsize=fontsize - 8, loc="upper left")
     plt.tight_layout()
 
-    plt.scatter(y_test_vals, y_pred_vals, c=confidence, cmap="viridis", s=15, alpha=0.8, linewidth=0.5)
+    plt.scatter(y_test_vals, y_pred_vals, c=confidence, cmap="viridis", s=15, alpha=0.8, linewidth=0.5, rasterized=True)
     plt.text(0.60, 0.15, r"R$^2$ = %.3f" % r2, fontsize=fontsize - 5,
              ha="left", va="top", transform=plt.gca().transAxes)
 
@@ -206,7 +206,7 @@ for split, name in PLOT_NAMES.items():
     cbar.ax.tick_params(labelsize=fontsize - 5)
     plt.grid(False)
     plt.tight_layout()
-    plt.savefig(FIG_DIR / f"{name}.pdf", dpi=300)
-    plt.savefig(FIG_DIR / f"{name}.png", dpi=150)
+    plt.savefig(FIG_DIR / f"{name}.pdf", dpi=600)  # scatter rasterized at 600 dpi; text and lines stay vector
+    plt.savefig(FIG_DIR / f"{name}.png", dpi=600)
     plt.close()
     print(f"{split}: n={len(te)}  pooled R2={r2:.3f}  -> figures/{name}.pdf")
