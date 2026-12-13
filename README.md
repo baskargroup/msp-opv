@@ -18,13 +18,16 @@ msp-opv/
 │   ├── data.parquet          # Main dataset (25k samples)
 │   ├── feature_map.yaml      # Feature alias mapping
 │   ├── sfs_linear.csv        # Sequential feature selection results (linear)
-│   └── sfs_rf.csv            # Sequential feature selection results (RF)
+│   ├── sfs_rf.csv            # Sequential feature selection results (RF)
+│   ├── generalization_folds.csv    # Holdout results per split, seed and fold
+│   └── generalization_summary.csv  # Holdout results per split (mean and std)
 ├── scripts/                  # Python scripts (executable)
 │   ├── linear.py             # Linear model (Lasso) with SFS
 │   ├── rf.py                 # Random Forest with SFS
 │   ├── model_with_confidence.py  # RF model with confidence estimation
 │   ├── pdp.py                # Partial dependence plots
-│   └── sfs_and_correlation_plot.py  # SFS comparison and correlation plots
+│   ├── sfs_and_correlation_plot.py  # SFS comparison and correlation plots
+│   └── generalization.py     # Group-wise holdout validation of the RF model
 ├── notebooks/                # Jupyter notebooks (same functionality as scripts)
 │   ├── linear.ipynb
 │   ├── rf.ipynb
@@ -69,7 +72,7 @@ msp-opv/
 ### 4. `pdp.py` / `pdp.ipynb`
 - Computes and visualizes partial dependence plots (PDPs)
 - Analyzes feature interactions using 2D PDPs
-- Focuses on key features: `Ld` (exciton diffusion length), `min(c1, c2)` (carrier mobilities), `STAT_e` (interfacial area), and `CT_f_e_conn`
+- Focuses on key features: `Ld` (exciton diffusion length), `min(c1, c2)` (carrier mobilities), `STAT_e` (d1, number of donor–acceptor interface edges), and `CT_f_e_conn` (d12, fraction of interface with complementary paths to both electrodes)
 - Generates contour plots showing partial dependence of short-circuit current (J) on feature pairs
 
 ### 5. `sfs_and_correlation_plot.py` / `sfs_and_correlation_plot.ipynb`
@@ -79,6 +82,18 @@ msp-opv/
   - SFS performance curves
   - Feature importance rankings
   - Feature correlation matrices
+
+### 6. `generalization.py` (script only)
+- Tests how well the RF model (same five features) generalizes beyond random splits
+- Compares four splits, each with 5 folds x 3 seeds:
+  - **Random**: rows shuffled (reference)
+  - **Microstructure holdout**: entire microstructures held out
+  - **Material-combination holdout**: entire (mu_n, mu_p, tau_x) combinations held out
+  - **Joint holdout**: test samples with both an unseen microstructure and an unseen material combination
+- Generates:
+  - `generalization_folds.csv`: R², MAE and RMSE for every fold
+  - `generalization_summary.csv`: mean and std per split
+  - `holdout_parity_*.pdf/png`: parity plots for the three holdouts
 
 ## Usage
 
@@ -94,6 +109,7 @@ python rf.py
 python model_with_confidence.py
 python pdp.py
 python sfs_and_correlation_plot.py
+python generalization.py
 ```
 
 ### Data Requirements
@@ -105,13 +121,13 @@ The scripts expect:
 ### Key Features
 
 The analysis focuses on:
-- **Material parameters**: Carrier mobilities (c1, c2), recombination (c3)
-- **Microstructure descriptors**: Statistical descriptors (d1-d21)
-- **Derived features**: 
+- **Material parameters**: log10 electron and hole mobilities (c1, c2), log10 exciton lifetime (c3)
+- **Microstructure descriptors**: Graph-based descriptors (d1-d21)
+- **Features used in the PDPs**:
   - `Ld`: Exciton diffusion length (nm)
   - `min(c1, c2)`: Minimum of carrier mobilities
-  - `STAT_e`: Normalized interfacial area
-  - `CT_f_e_conn`: Charge transfer connectivity
+  - `STAT_e` (d1): Number of donor–acceptor interface edges
+  - `CT_f_e_conn` (d12): Fraction of interface with complementary paths to both electrodes
 
 ### Output
 
